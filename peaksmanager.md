@@ -8,6 +8,13 @@ PeaksManager reads this file to find public Fabric JARs. It selects the most rec
   "id": "peakeor-client",
   "releases": [
     {
+      "minecraft": "~26.4",
+      "version": "5.1.7",
+      "publishedAt": "2026-12-08T19:09:00Z",
+      "url": "https://github.com/Peaks2000/Peakeor/releases/download/v5.1.7/peakeor-client-5.1.7.jar",
+      "sha256": "b378e0d5a65d0c1f3b1777b76a115fd52b03a58546da5f9113ff626e298185da"
+    },
+    {
       "minecraft": "~26.3",
       "version": "5.1.6",
       "publishedAt": "2026-11-26T23:32:55Z",
