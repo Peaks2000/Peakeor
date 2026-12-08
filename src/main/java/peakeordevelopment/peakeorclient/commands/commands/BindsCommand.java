@@ -12,7 +12,7 @@ import peakeordevelopment.peakeorclient.systems.modules.Modules;
 import peakeordevelopment.peakeorclient.utils.Utils;
 import peakeordevelopment.peakeorclient.utils.player.ChatUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
@@ -25,7 +25,7 @@ public class BindsCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(_ -> {
             // Modules
             List<Module> modules = Modules.get().getAll().stream()

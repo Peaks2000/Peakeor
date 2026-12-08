@@ -21,7 +21,6 @@ import peakeordevelopment.peakeorclient.utils.misc.NbtUtils;
 import peakeordevelopment.peakeorclient.utils.render.color.Color;
 import peakeordevelopment.peakeorclient.utils.render.color.SettingColor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Mth;
 
 import static peakeordevelopment.peakeorclient.PeakeorClient.mc;
 
@@ -582,7 +581,7 @@ public class ColorSettingScreen extends WindowScreen {
             if (dragging) {
                 if (mouseX >= this.x && mouseX <= this.x + width) {
                     handleX += mouseX - lastMouseX;
-                    handleX = Mth.clamp(handleX, 0, width);
+                    handleX = Math.clamp(handleX, 0, width);
                 } else {
                     if (handleX > 0 && mouseX < this.x) handleX = 0;
                     else if (handleX < width && mouseX > this.x + width) handleX = width;

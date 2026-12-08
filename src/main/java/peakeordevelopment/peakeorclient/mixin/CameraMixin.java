@@ -18,7 +18,6 @@ import peakeordevelopment.peakeorclient.systems.modules.render.Freecam;
 import peakeordevelopment.peakeorclient.systems.modules.render.NoRender;
 import peakeordevelopment.peakeorclient.systems.modules.world.HighwayBuilder;
 import net.minecraft.client.Camera;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FogType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -43,7 +42,7 @@ public abstract class CameraMixin implements ICamera {
     @Shadow
     protected abstract void setRotation(float yRot, float xRot);
 
-    @Inject(method = "getFluidInCamera", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getFogType", at = @At("HEAD"), cancellable = true)
     private void getSubmergedFluidState(CallbackInfoReturnable<FogType> cir) {
         if (Modules.get().get(NoRender.class).noLiquidOverlay()) cir.setReturnValue(FogType.NONE);
     }
@@ -113,6 +112,6 @@ public abstract class CameraMixin implements ICamera {
 
     @Override
     public void peakeor$setRot(double yaw, double pitch) {
-        setRotation((float) yaw, (float) Mth.clamp(pitch, -90, 90));
+        setRotation((float) yaw, (float) Math.clamp(pitch, -90, 90));
     }
 }

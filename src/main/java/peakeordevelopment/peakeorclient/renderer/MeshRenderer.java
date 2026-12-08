@@ -12,7 +12,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.IndexType;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import net.minecraft.client.renderer.RenderPassLayouts;
 
 import static peakeordevelopment.peakeorclient.PeakeorClient.mc;
 
@@ -172,11 +173,13 @@ public class MeshRenderer {
 
             GpuBufferSlice meshData = MeshUniforms.write(RenderUtils.projection, RenderSystem.getModelViewStack());
 
-            try (RenderPass pass = (depthAttachment != null && pipeline.wantsDepthTexture()) ?
-                encoder.createRenderPass(() -> "Peakeor MeshRenderer", colorAttachment, clearColor, depthAttachment, OptionalDouble.empty()) :
-                encoder.createRenderPass(() -> "Peakeor MeshRenderer", colorAttachment, clearColor)) {
+            boolean useDepth = depthAttachment != null && pipeline.wantsDepthTexture();
+            var layout = useDepth ? RenderPassLayouts.COLOR_DEPTH : RenderPassLayouts.COLOR_ONLY;
+            try (RenderPass pass = useDepth ?
+                encoder.createRenderPass(() -> "Peakeor MeshRenderer", layout, colorAttachment, clearColor, depthAttachment, OptionalDouble.empty()) :
+                encoder.createRenderPass(() -> "Peakeor MeshRenderer", layout, colorAttachment, clearColor)) {
 
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, layout.subpass(0)));
                 pass.setUniform("MeshData", meshData);
 
                 for (var entry : uniforms.entrySet()) {

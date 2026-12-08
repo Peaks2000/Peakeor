@@ -9,7 +9,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import peakeordevelopment.peakeorclient.commands.Command;
 import peakeordevelopment.peakeorclient.mixininterface.IOptionInstance;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class FovCommand extends Command {
     public FovCommand() {
@@ -17,7 +17,7 @@ public class FovCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(argument("fov", IntegerArgumentType.integer(1, 180)).executes(context -> {
             ((IOptionInstance) (Object) mc.options.fov()).peakeor$set(context.getArgument("fov", Integer.class));
             return SINGLE_SUCCESS;

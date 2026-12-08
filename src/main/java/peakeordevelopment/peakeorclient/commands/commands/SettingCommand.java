@@ -21,7 +21,7 @@ import peakeordevelopment.peakeorclient.systems.config.Config;
 import peakeordevelopment.peakeorclient.systems.modules.Module;
 import peakeordevelopment.peakeorclient.utils.Utils;
 import peakeordevelopment.peakeorclient.utils.player.ChatUtils;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class SettingCommand extends Command {
     public SettingCommand() {
@@ -29,7 +29,7 @@ public class SettingCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         // Open hud screen
         builder.then(
             literal("hud")

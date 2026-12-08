@@ -14,8 +14,7 @@ import peakeordevelopment.peakeorclient.pathing.PathManagers;
 import peakeordevelopment.peakeorclient.utils.PostInit;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -25,7 +24,7 @@ import static peakeordevelopment.peakeorclient.PeakeorClient.mc;
 
 public class Commands {
     public static final List<Command> COMMANDS = new ArrayList<>();
-    public static CommandDispatcher<ClientSuggestionProvider> DISPATCHER = new CommandDispatcher<>();
+    public static CommandDispatcher<SuggestionContext> DISPATCHER = new CommandDispatcher<>();
 
     @PostInit(dependencies = PathManagers.class)
     public static void init() {
@@ -113,7 +112,7 @@ public class Commands {
     @EventHandler
     private static void onJoin(GameJoinedEvent event) {
         ClientPacketListener networkHandler = mc.getConnection();
-        Command.REGISTRY_ACCESS = CommandBuildContext.simple(networkHandler.registryAccess(), networkHandler.enabledFeatures());
+        Command.registryAccess = networkHandler.registryAccess();
 
         DISPATCHER = new CommandDispatcher<>();
         for (Command command : COMMANDS) {

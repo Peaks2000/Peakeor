@@ -14,7 +14,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.SimpleContainer;
@@ -37,8 +37,9 @@ public class PeekScreen extends ShulkerBoxScreen {
     public boolean mouseClicked(@NonNull MouseButtonEvent click, boolean doubled) {
         BetterTooltips tooltips = Modules.get().get(BetterTooltips.class);
 
-        if (tooltips.shouldOpenContents(click) && hoveredSlot != null && !hoveredSlot.getItem().isEmpty() && mc.player.containerMenu.getCarried().isEmpty()) {
-            ItemStack itemStack = hoveredSlot.getItem();
+        var hoveredSlot = getHoveredSlot();
+        if (tooltips.shouldOpenContents(click) && hoveredSlot != null && !hoveredSlot.slot().getItem().isEmpty() && mc.player.containerMenu.getCarried().isEmpty()) {
+            ItemStack itemStack = hoveredSlot.slot().getItem();
             return tooltips.openContent(itemStack);
         }
 
@@ -54,8 +55,9 @@ public class PeekScreen extends ShulkerBoxScreen {
     public boolean keyPressed(@NonNull KeyEvent input) {
         BetterTooltips tooltips = Modules.get().get(BetterTooltips.class);
 
-        if (tooltips.shouldOpenContents(input) && hoveredSlot != null && !hoveredSlot.getItem().isEmpty() && mc.player.containerMenu.getCarried().isEmpty()) {
-            ItemStack itemStack = hoveredSlot.getItem();
+        var hoveredSlot = getHoveredSlot();
+        if (tooltips.shouldOpenContents(input) && hoveredSlot != null && !hoveredSlot.slot().getItem().isEmpty() && mc.player.containerMenu.getCarried().isEmpty()) {
+            ItemStack itemStack = hoveredSlot.slot().getItem();
             if (tooltips.openContent(itemStack)) {
                 return true;
             }
@@ -70,11 +72,11 @@ public class PeekScreen extends ShulkerBoxScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         Color color = Utils.getShulkerColor(storageBlock);
 
         int i = (width - imageWidth) / 2;
         int j = (height - imageHeight) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0f, 0f, imageWidth, imageHeight, imageWidth, imageHeight, 256, 256, ARGB.colorFromFloat(color.a / 255f, color.r / 255f, color.g / 255f, color.b / 255f));
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i, j, 0f, 0f, imageWidth, imageHeight, imageWidth, imageHeight, 256, 256, ARGB.colorFromFloat(color.a / 255f, color.r / 255f, color.g / 255f, color.b / 255f));
     }
 }

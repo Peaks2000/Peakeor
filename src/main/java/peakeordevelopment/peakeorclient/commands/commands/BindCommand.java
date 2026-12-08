@@ -10,7 +10,7 @@ import peakeordevelopment.peakeorclient.commands.Command;
 import peakeordevelopment.peakeorclient.commands.arguments.ModuleArgumentType;
 import peakeordevelopment.peakeorclient.systems.modules.Module;
 import peakeordevelopment.peakeorclient.systems.modules.Modules;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class BindCommand extends Command {
     public BindCommand() {
@@ -18,7 +18,7 @@ public class BindCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(argument("module", ModuleArgumentType.create()).executes(context -> {
             Module module = context.getArgument("module", Module.class);
             Modules.get().setModuleToBind(module);

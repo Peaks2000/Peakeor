@@ -12,8 +12,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import peakeordevelopment.peakeorclient.utils.misc.ComponentMapReader;
-import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.component.DataComponentMap;
 
 import java.util.Collection;
@@ -24,15 +24,15 @@ public class ComponentMapArgumentType implements ArgumentType<DataComponentMap> 
     private static final Collection<String> EXAMPLES = List.of("{foo=bar}");
     private final ComponentMapReader reader;
 
-    public ComponentMapArgumentType(CommandBuildContext commandRegistryAccess) {
+    public ComponentMapArgumentType(HolderLookup.Provider commandRegistryAccess) {
         this.reader = new ComponentMapReader(commandRegistryAccess);
     }
 
-    public static ComponentMapArgumentType componentMap(CommandBuildContext commandRegistryAccess) {
+    public static ComponentMapArgumentType componentMap(HolderLookup.Provider commandRegistryAccess) {
         return new ComponentMapArgumentType(commandRegistryAccess);
     }
 
-    public static <S extends SharedSuggestionProvider> DataComponentMap getComponentMap(CommandContext<S> context, String name) {
+    public static <S extends SuggestionContext> DataComponentMap getComponentMap(CommandContext<S> context, String name) {
         return context.getArgument(name, DataComponentMap.class);
     }
 

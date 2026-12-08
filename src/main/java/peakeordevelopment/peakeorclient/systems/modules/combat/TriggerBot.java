@@ -307,7 +307,7 @@ public class TriggerBot extends Module {
         }
 
         float minWalk = Math.max(0.55f, (float) (swingPoint.get() - 0.25));
-        chargeWalk = Mth.clamp(chargeWalk + 0.03f * (float) random.nextGaussian(), minWalk, 1f);
+        chargeWalk = Math.clamp(chargeWalk + 0.03f * (float) random.nextGaussian(), minWalk, 1f);
 
         if (mc.player.getAttackStrengthScale(0.5f) < chargeWalk) return;
 
@@ -341,7 +341,7 @@ public class TriggerBot extends Module {
         }
 
         delay = (int) Math.round(delay * 0.6 + lastGap * 0.4);
-        delay = Mth.clamp(delay, 1, 30);
+        delay = Math.clamp(delay, 1, 30);
         lastGap = delay;
         return delay;
     }
@@ -351,7 +351,7 @@ public class TriggerBot extends Module {
         if (now - cpsUpdateMillis < 1000) return;
         cpsUpdateMillis = now;
         float variation = clickVariation.get() * 0.05f;
-        cps = Mth.clamp(cps + (float) random.nextGaussian() * variation,
+        cps = Math.clamp(cps + (float) random.nextGaussian() * variation,
             clickSpeed.get().floatValue() * 0.55f,
             clickSpeed.get().floatValue() * 1.7f);
     }
@@ -362,7 +362,7 @@ public class TriggerBot extends Module {
         if (awaySince != 0 && System.currentTimeMillis() - awaySince < 2000) {
             ticks = Math.max(1, (int) Math.round(ticks * 0.5));
         }
-        return Mth.clamp(ticks, 0, 25);
+        return Math.clamp(ticks, 0, 25);
     }
 
     private void onTargetLost() {
@@ -385,8 +385,8 @@ public class TriggerBot extends Module {
         float maxStepYaw = 2.2f + Math.abs(deltaYaw) * 0.6f;
         float maxStepPitch = 2.2f + Math.abs(deltaPitch) * 0.6f;
 
-        aimYaw += Mth.clamp(deltaYaw, -maxStepYaw, maxStepYaw);
-        aimPitch += Mth.clamp(deltaPitch, -maxStepPitch, maxStepPitch);
+        aimYaw += Math.clamp(deltaYaw, -maxStepYaw, maxStepYaw);
+        aimPitch += Math.clamp(deltaPitch, -maxStepPitch, maxStepPitch);
 
         tremorX = tremorX * 0.8f + (float) random.nextGaussian() * 0.08f * aimRadius.get().floatValue();
         tremorY = tremorY * 0.8f + (float) random.nextGaussian() * 0.08f * aimRadius.get().floatValue();

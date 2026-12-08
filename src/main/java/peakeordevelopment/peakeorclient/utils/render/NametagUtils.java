@@ -10,7 +10,6 @@ import peakeordevelopment.peakeorclient.systems.modules.Modules;
 import peakeordevelopment.peakeorclient.systems.modules.render.Zoom;
 import peakeordevelopment.peakeorclient.utils.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.Mth;
 import org.joml.*;
 
 import static peakeordevelopment.peakeorclient.PeakeorClient.mc;
@@ -112,7 +111,7 @@ public class NametagUtils {
 
     private static double getScale(Vector3d pos) {
         double dist = camera.distance(pos);
-        return Mth.clamp(1 - dist * 0.01, 0.5, Integer.MAX_VALUE);
+        return java.lang.Math.clamp(1 - dist * 0.01, 0.5, Integer.MAX_VALUE);
     }
 
     private static void toScreen(Vector4f vec) {

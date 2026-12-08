@@ -15,7 +15,7 @@ import peakeordevelopment.peakeorclient.utils.player.ChatUtils;
 import peakeordevelopment.peakeorclient.utils.player.PlayerUtils;
 import peakeordevelopment.peakeorclient.utils.render.color.Color;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.*;
 
@@ -31,7 +31,7 @@ public class NameHistoryCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(argument("player", PlayerListEntryArgumentType.create()).executes(context -> {
             PeakeorExecutor.execute(() -> {
                 PlayerInfo lookUpTarget = PlayerListEntryArgumentType.get(context);

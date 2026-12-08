@@ -94,8 +94,8 @@ public abstract class FluidRendererMixin {
     }
 
     @ModifyArg(
-        method = "tesselate",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/FluidRenderer$Output;getBuilder(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayer;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"),
+        method = "addFace",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/FluidRenderer$Output;put(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayer;FFFLnet/minecraft/client/resources/model/geometry/BakedQuad;III)V"),
         index = 0
     )
     private ChunkSectionLayer onGetBuilderLayer(ChunkSectionLayer layer) {

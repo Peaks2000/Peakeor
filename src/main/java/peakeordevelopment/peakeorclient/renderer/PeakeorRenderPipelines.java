@@ -6,6 +6,9 @@
 package peakeordevelopment.peakeorclient.renderer;
 
 import com.mojang.blaze3d.pipeline.PipelineCache;
+import com.mojang.blaze3d.pipeline.PipelineBuilder;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.ShaderSource;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.device.GpuDevice;
@@ -13,6 +16,7 @@ import com.mojang.renderpearl.api.pipeline.*;
 import peakeordevelopment.peakeorclient.PeakeorClient;
 import peakeordevelopment.peakeorclient.utils.network.PeakeorExecutor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -24,7 +28,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 public abstract class PeakeorRenderPipelines {
     private static final List<RenderPipeline> PIPELINES = new ArrayList<>();
@@ -252,11 +255,14 @@ public abstract class PeakeorRenderPipelines {
             }
         };
 
-        for (RenderPipeline pipeline : PIPELINES) {
-            CompletableFuture<CompiledRenderPipeline.Pending> pendingPipeline = device.compilePipeline(pipeline, shaderSource, PeakeorExecutor.executor);
-
-            CompiledRenderPipeline compiled = pendingPipeline.join().finishCompile();
-            cache.insert(pipeline, compiled);
+        try (shaderSource; var builder = new PipelineBuilder(device)) {
+            for (RenderPipeline pipeline : PIPELINES) {
+                var layout = pipeline.wantsDepthTexture() ? RenderPassLayouts.COLOR_DEPTH : RenderPassLayouts.COLOR_ONLY;
+                var subpass = layout.subpass(0);
+                var compiled = builder.compilePipeline(pipeline, subpass, shaderSource, PeakeorExecutor.executor)
+                    .join().finishCompile();
+                cache.insert(new PipelineCache.Key(pipeline, subpass), compiled);
+            }
         }
     }
 

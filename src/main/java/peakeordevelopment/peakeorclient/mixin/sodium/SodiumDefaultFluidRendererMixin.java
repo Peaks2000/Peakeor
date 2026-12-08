@@ -71,7 +71,7 @@ public abstract class SodiumDefaultFluidRendererMixin {
         BlockState otherState = view.getBlockState(selfPos.relative(facing));
         if (!xray.isBlocked(otherState.getBlock(), null)) return false;
 
-        return !otherState.getFluidState().getType().isSame(fluid.getType());
+        return otherState.getFluidState().getType() != fluid.getType();
     }
 
     @ModifyReturnValue(method = "isFluidSideExposed(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;F)Z", at = @At("RETURN"))
@@ -80,7 +80,7 @@ public abstract class SodiumDefaultFluidRendererMixin {
         BlockState neighborBlockState = level.getBlockState(neighborPos);
         if (!xray.isBlocked(neighborBlockState.getBlock(), null)) return false;
 
-        return !neighborBlockState.getFluidState().getType().isSame(ownBlockState.getFluidState().getType());
+        return neighborBlockState.getFluidState().getType() != ownBlockState.getFluidState().getType();
     }
 
     @Inject(method = "getUpFaceExposureByNeighbors", at = @At("HEAD"), cancellable = true)

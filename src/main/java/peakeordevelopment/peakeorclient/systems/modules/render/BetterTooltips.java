@@ -11,7 +11,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import peakeordevelopment.peakeorclient.events.game.ItemStackTooltipEvent;
 import peakeordevelopment.peakeorclient.events.render.TooltipDataEvent;
 import peakeordevelopment.peakeorclient.gui.screens.ContainerInventoryScreen;
-import peakeordevelopment.peakeorclient.mixin.EntityAccessor;
+import peakeordevelopment.peakeorclient.mixininterface.IWaterPreview;
 import peakeordevelopment.peakeorclient.mixin.MobBucketItemAccessor;
 import peakeordevelopment.peakeorclient.settings.*;
 import peakeordevelopment.peakeorclient.systems.modules.Categories;
@@ -373,7 +373,7 @@ public class BetterTooltips extends Module {
 
                 entity.applyComponentsFromItemStack(event.itemStack);
                 ((Bucketable) entity).loadFromBucketTag(nbtComponent.copyTag());
-                ((EntityAccessor) entity).peakeor$setInWater(true);
+                ((IWaterPreview) entity).peakeor$setWaterPreview();
                 event.tooltipData = new EntityTooltipComponent(entity);
             }
         }

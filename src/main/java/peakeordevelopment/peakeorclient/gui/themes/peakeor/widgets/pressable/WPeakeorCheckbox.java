@@ -9,7 +9,6 @@ import peakeordevelopment.peakeorclient.gui.renderer.GuiRenderer;
 import peakeordevelopment.peakeorclient.gui.themes.peakeor.PeakeorGuiTheme;
 import peakeordevelopment.peakeorclient.gui.themes.peakeor.PeakeorWidget;
 import peakeordevelopment.peakeorclient.gui.widgets.pressable.WCheckbox;
-import net.minecraft.util.Mth;
 
 public class WPeakeorCheckbox extends WCheckbox implements PeakeorWidget {
     private double animProgress;
@@ -24,7 +23,7 @@ public class WPeakeorCheckbox extends WCheckbox implements PeakeorWidget {
         PeakeorGuiTheme theme = theme();
 
         animProgress += (checked ? 1 : -1) * delta * 14;
-        animProgress = Mth.clamp(animProgress, 0, 1);
+        animProgress = Math.clamp(animProgress, 0, 1);
 
         renderBackground(renderer, this, pressed, mouseOver);
 

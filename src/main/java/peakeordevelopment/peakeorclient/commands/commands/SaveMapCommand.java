@@ -11,9 +11,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import peakeordevelopment.peakeorclient.PeakeorClient;
 import peakeordevelopment.peakeorclient.commands.Command;
-import peakeordevelopment.peakeorclient.mixin.MapTextureManagerAccessor;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.client.resources.MapTextureManager;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -46,7 +45,7 @@ public class SaveMapCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(_ -> {
             saveMap(128);
 
@@ -77,22 +76,22 @@ public class SaveMapCommand extends Command {
             if (!str.endsWith(".png")) str += ".png";
             File path = new File(str);
 
-            MapTextureManagerAccessor textureManager = (MapTextureManagerAccessor) mc.getMapTextureManager();
-            MapTextureManager.MapInstance texture = textureManager.peakeor$invokeGetOrCreateMapInstance(map.get(DataComponents.MAP_ID), state);
-            if (texture.texture.getPixels() == null) return;
-
             try {
-                if (scale == 128) texture.texture.getPixels().writeToFile(path);
-                else {
-                    int[] data = texture.texture.getPixels().makePixelArray();
-                    BufferedImage image = new BufferedImage(128, 128, BufferedImage.TYPE_INT_ARGB);
-                    image.setRGB(0, 0, image.getWidth(), image.getHeight(), data, 0, 128);
-
-                    BufferedImage scaledImage = new BufferedImage(scale, scale, 2);
-                    scaledImage.createGraphics().drawImage(image, 0, 0, scale, scale, null);
-
-                    ImageIO.write(scaledImage, "png", path);
+                BufferedImage image = new BufferedImage(128, 128, BufferedImage.TYPE_INT_ARGB);
+                for (int i = 0; i < state.colors.length; i++) {
+                    image.setRGB(i % 128, i / 128, MapColor.getColorFromPackedId(Byte.toUnsignedInt(state.colors[i])));
                 }
+                if (scale != 128) {
+                    BufferedImage scaledImage = new BufferedImage(scale, scale, BufferedImage.TYPE_INT_ARGB);
+                    var graphics = scaledImage.createGraphics();
+                    try {
+                        graphics.drawImage(image, 0, 0, scale, scale, null);
+                    } finally {
+                        graphics.dispose();
+                    }
+                    image = scaledImage;
+                }
+                ImageIO.write(image, "png", path);
             } catch (IOException e) {
                 error("Error writing map texture");
                 PeakeorClient.LOG.error(e.toString());

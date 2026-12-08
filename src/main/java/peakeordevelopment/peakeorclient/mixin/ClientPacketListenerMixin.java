@@ -22,11 +22,9 @@ import peakeordevelopment.peakeorclient.events.packets.ContainerSlotUpdateEvent;
 import peakeordevelopment.peakeorclient.events.packets.InventoryEvent;
 import peakeordevelopment.peakeorclient.events.packets.PlaySoundPacketEvent;
 import peakeordevelopment.peakeorclient.events.world.ChunkDataEvent;
-import peakeordevelopment.peakeorclient.mixininterface.IClientboundExplodePacket;
 import peakeordevelopment.peakeorclient.pathing.BaritoneUtils;
 import peakeordevelopment.peakeorclient.systems.config.Config;
 import peakeordevelopment.peakeorclient.systems.modules.Modules;
-import peakeordevelopment.peakeorclient.systems.modules.movement.Velocity;
 import peakeordevelopment.peakeorclient.systems.modules.player.NoRotate;
 import peakeordevelopment.peakeorclient.systems.modules.render.NoRender;
 import peakeordevelopment.peakeorclient.utils.player.ChatUtils;
@@ -40,7 +38,6 @@ import net.minecraft.network.protocol.game.*;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -113,24 +110,13 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
         }
     }
 
-    @Inject(method = "handleExplosion", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V", shift = At.Shift.AFTER))
-    private void onHandleExplosionVelocity(ClientboundExplodePacket packet, CallbackInfo ci) {
-        Velocity velocity = Modules.get().get(Velocity.class);
-        if (!velocity.explosions.get()) return;
-
-        IClientboundExplodePacket explosionPacket = (IClientboundExplodePacket) (Object) packet;
-        explosionPacket.peakeor$setVelocityX((float) (packet.playerKnockback().orElse(Vec3.ZERO).x * velocity.getHorizontal(velocity.explosionsHorizontal)));
-        explosionPacket.peakeor$setVelocityY((float) (packet.playerKnockback().orElse(Vec3.ZERO).y * velocity.getVertical(velocity.explosionsVertical)));
-        explosionPacket.peakeor$setVelocityZ((float) (packet.playerKnockback().orElse(Vec3.ZERO).z * velocity.getHorizontal(velocity.explosionsHorizontal)));
-    }
-
     @Inject(method = "handleTakeItemEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getEntity(I)Lnet/minecraft/world/entity/Entity;", ordinal = 0))
     private void onHandleTakeItemEntity(ClientboundTakeItemEntityPacket packet, CallbackInfo ci) {
-        Entity itemEntity = minecraft.level.getEntity(packet.getItemId());
-        Entity entity = minecraft.level.getEntity(packet.getPlayerId());
+        Entity itemEntity = minecraft.level.getEntity(packet.itemId());
+        Entity entity = minecraft.level.getEntity(packet.playerId());
 
         if (itemEntity instanceof ItemEntity item && entity == minecraft.player) {
-            PeakeorClient.EVENT_BUS.post(PickItemsEvent.get(item.getItem(), packet.getAmount()));
+            PeakeorClient.EVENT_BUS.post(PickItemsEvent.get(item.getItem(), packet.amount()));
         }
     }
 

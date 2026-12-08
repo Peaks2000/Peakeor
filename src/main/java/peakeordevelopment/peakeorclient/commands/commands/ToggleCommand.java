@@ -11,7 +11,7 @@ import peakeordevelopment.peakeorclient.commands.arguments.ModuleArgumentType;
 import peakeordevelopment.peakeorclient.systems.hud.Hud;
 import peakeordevelopment.peakeorclient.systems.modules.Module;
 import peakeordevelopment.peakeorclient.systems.modules.Modules;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class ToggleCommand extends Command {
     public ToggleCommand() {
@@ -19,7 +19,7 @@ public class ToggleCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder
             .then(literal("all")
                 .then(literal("on")

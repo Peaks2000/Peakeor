@@ -16,7 +16,7 @@ import peakeordevelopment.peakeorclient.pathing.PathManagers;
 import peakeordevelopment.peakeorclient.utils.player.ChatUtils;
 import peakeordevelopment.peakeorclient.utils.player.InvUtils;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -71,7 +71,7 @@ public class LocateCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         // Overworld structures
 
         builder.then(literal("buried_treasure").executes(_ -> {

@@ -13,7 +13,7 @@ import peakeordevelopment.peakeorclient.systems.friends.Friend;
 import peakeordevelopment.peakeorclient.systems.friends.Friends;
 import peakeordevelopment.peakeorclient.utils.network.Capes;
 import peakeordevelopment.peakeorclient.utils.network.PeakeorExecutor;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class ReloadCommand extends Command {
     public ReloadCommand() {
@@ -21,7 +21,7 @@ public class ReloadCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(_ -> {
             warning("Reloading systems, this may take a while.");
 

@@ -14,13 +14,13 @@ import peakeordevelopment.peakeorclient.commands.Command;
 import peakeordevelopment.peakeorclient.commands.arguments.ComponentMapArgumentType;
 import peakeordevelopment.peakeorclient.utils.misc.text.PeakeorClickEvent;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.NbtPathArgument;
-import net.minecraft.commands.arguments.ResourceKeyArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.component.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -28,7 +28,6 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.EntityDataAccessor;
 import net.minecraft.world.item.ItemStack;
@@ -56,8 +55,8 @@ public class NbtCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
-        builder.then(literal("add").then(argument("component", ComponentMapArgumentType.componentMap(REGISTRY_ACCESS)).executes(ctx -> {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
+        builder.then(literal("add").then(argument("component", ComponentMapArgumentType.componentMap(registryAccess)).executes(ctx -> {
             ItemStack stack = mc.player.getInventory().getSelectedItem();
 
             if (validBasic(stack)) {
@@ -78,7 +77,7 @@ public class NbtCommand extends Command {
             return SINGLE_SUCCESS;
         })));
 
-        builder.then(literal("set").then(argument("component", ComponentMapArgumentType.componentMap(REGISTRY_ACCESS)).executes(ctx -> {
+        builder.then(literal("set").then(argument("component", ComponentMapArgumentType.componentMap(registryAccess)).executes(ctx -> {
             ItemStack stack = mc.player.getInventory().getSelectedItem();
 
             if (validBasic(stack)) {
@@ -112,14 +111,11 @@ public class NbtCommand extends Command {
             return SINGLE_SUCCESS;
         })));
 
-        builder.then(literal("remove").then(argument("component", ResourceKeyArgument.key(Registries.DATA_COMPONENT_TYPE)).executes(ctx -> {
+        builder.then(literal("remove").then(argument("component", ResourceArgument.resource(Registries.DATA_COMPONENT_TYPE)).executes(ctx -> {
             ItemStack stack = mc.player.getInventory().getSelectedItem();
 
             if (validBasic(stack)) {
-                @SuppressWarnings("unchecked")
-                ResourceKey<DataComponentType<?>> componentTypeKey = (ResourceKey<DataComponentType<?>>) ctx.getArgument("component", ResourceKey.class);
-
-                DataComponentType<?> componentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(componentTypeKey);
+                DataComponentType<?> componentType = (DataComponentType<?>) ctx.getArgument("component", Holder.Reference.class).value();
 
                 PatchedDataComponentMap components = (PatchedDataComponentMap) stack.getComponents();
                 components.applyPatch(DataComponentPatch.builder().remove(componentType).build());
@@ -134,7 +130,7 @@ public class NbtCommand extends Command {
                 DataComponentMap components = stack.getComponents();
                 String remaining = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
-                SharedSuggestionProvider.filterResources(components.keySet().stream().map(BuiltInRegistries.DATA_COMPONENT_TYPE::wrapAsHolder).toList(), remaining, entry -> {
+                SuggestionContext.filterResources(components.keySet().stream().map(BuiltInRegistries.DATA_COMPONENT_TYPE::wrapAsHolder).toList(), remaining, entry -> {
                     if (entry.unwrapKey().isPresent()) return entry.unwrapKey().get().identifier();
                     return null;
                 }, entry -> {

@@ -58,7 +58,9 @@ public abstract class WContainer extends WWidget {
             cell.move(deltaX, deltaY);
 
             MouseHandler mouse = mc.mouseHandler;
-            cell.widget().mouseMoved(mouse.xpos(), mouse.ypos(), mouse.xpos(), mouse.ypos());
+            double x = mouse.getScaledXPos(mc.getWindow()) * mc.getWindow().getGuiScale();
+            double y = mouse.getScaledYPos(mc.getWindow()) * mc.getWindow().getGuiScale();
+            cell.widget().mouseMoved(x, y, x, y);
         }
     }
 

@@ -32,6 +32,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import peakeordevelopment.peakeorclient.mixininterface.IWaterPreview;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
@@ -42,7 +44,20 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import static peakeordevelopment.peakeorclient.PeakeorClient.mc;
 
 @Mixin(Entity.class)
-public abstract class EntityMixin {
+public abstract class EntityMixin implements IWaterPreview {
+    @Unique
+    private boolean peakeor$waterPreview;
+
+    @Override
+    public void peakeor$setWaterPreview() {
+        peakeor$waterPreview = true;
+    }
+
+    @Inject(method = "isInWater", at = @At("HEAD"), cancellable = true)
+    private void peakeor$showWaterPreview(CallbackInfoReturnable<Boolean> cir) {
+        if (peakeor$waterPreview) cir.setReturnValue(true);
+    }
+
     @Inject(method = {"isInWater", "isInLava"}, at = @At("HEAD"), cancellable = true)
     private void onIsInFluid(CallbackInfoReturnable<Boolean> cir) {
         if ((Object) this != mc.player) return;
@@ -62,7 +77,7 @@ public abstract class EntityMixin {
         }
     }
 
-    @ModifyExpressionValue(method = "updateSwimming", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isUnderWater()Z"))
+    @ModifyExpressionValue(method = "updateSwimming", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"))
     private boolean isSubmergedInWater(boolean submerged) {
         if ((Object) this != mc.player) return submerged;
 

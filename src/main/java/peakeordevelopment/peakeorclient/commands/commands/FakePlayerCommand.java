@@ -14,7 +14,7 @@ import peakeordevelopment.peakeorclient.systems.modules.player.FakePlayer;
 import peakeordevelopment.peakeorclient.utils.entity.fakeplayer.FakePlayerEntity;
 import peakeordevelopment.peakeorclient.utils.entity.fakeplayer.FakePlayerManager;
 import peakeordevelopment.peakeorclient.utils.player.ChatUtils;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class FakePlayerCommand extends Command {
     public FakePlayerCommand() {
@@ -22,7 +22,7 @@ public class FakePlayerCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(literal("add")
             .executes(_ -> {
                 FakePlayer fakePlayer = Modules.get().get(FakePlayer.class);

@@ -17,7 +17,7 @@
 - Run `./gradlew build`
 
 ### Installation
-Install Fabric Loader for Minecraft 26.3, then place the built JAR from `build/libs` in your `mods` folder.
+Install Fabric Loader for Minecraft 26.4, then place the built JAR from `build/libs` in your `mods` folder. To use it with Exordium Modern 1.2.0, add both JARs and Fabric API to that folder.
 
 ## Contributions
 We will review and help with all reasonable pull requests as long as the guidelines below are met.

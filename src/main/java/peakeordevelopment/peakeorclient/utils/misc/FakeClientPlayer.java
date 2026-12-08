@@ -16,6 +16,11 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.registries.VanillaRegistries;
+import net.minecraft.commands.SuggestionBox;
 
 import java.util.UUID;
 
@@ -57,17 +62,18 @@ public class FakeClientPlayer {
                         null,
                         null,
                         null,
-                        false)
+                        false,
+                        SuggestionBox.EMPTY)
                     ),
                     new ClientLevel.ClientLevelData(Difficulty.NORMAL, false, false),
-                    world.dimension(),
-                    world.dimensionTypeRegistration(),
+                    Level.OVERWORLD,
+                    VanillaRegistries.createWorldLookup()
+                        .lookupOrThrow(Registries.DIMENSION_TYPE)
+                        .getOrThrow(BuiltinDimensionTypes.OVERWORLD),
                     1,
                     1,
                     null,
-                    false,
-                    0,
-                    world.getSeaLevel()
+                    63
                 );
             }
 

@@ -11,7 +11,6 @@ import peakeordevelopment.peakeorclient.gui.themes.peakeor.PeakeorWidget;
 import peakeordevelopment.peakeorclient.gui.utils.AlignmentX;
 import peakeordevelopment.peakeorclient.gui.widgets.pressable.WPressable;
 import peakeordevelopment.peakeorclient.systems.modules.Module;
-import net.minecraft.util.Mth;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -68,10 +67,10 @@ public class WPeakeorModule extends WPressable implements PeakeorWidget {
         double pad = pad();
 
         animationProgress1 += delta * 4 * ((module.isActive() || mouseOver) ? 1 : -1);
-        animationProgress1 = Mth.clamp(animationProgress1, 0, 1);
+        animationProgress1 = Math.clamp(animationProgress1, 0, 1);
 
         animationProgress2 += delta * 6 * (module.isActive() ? 1 : -1);
-        animationProgress2 = Mth.clamp(animationProgress2, 0, 1);
+        animationProgress2 = Math.clamp(animationProgress2, 0, 1);
 
         if (animationProgress1 > 0) {
             renderer.quad(x, y, width * animationProgress1, height, theme.moduleBackground.get());

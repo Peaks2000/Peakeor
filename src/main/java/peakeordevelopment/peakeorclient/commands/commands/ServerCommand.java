@@ -12,15 +12,14 @@ import peakeordevelopment.peakeorclient.PeakeorClient;
 import peakeordevelopment.peakeorclient.commands.Command;
 import peakeordevelopment.peakeorclient.events.packets.PacketEvent;
 import peakeordevelopment.peakeorclient.events.world.TickEvent;
-import peakeordevelopment.peakeorclient.mixin.ClientPacketListenerAccessor;
+import peakeordevelopment.peakeorclient.mixin.SuggestionBoxAccessor;
 import peakeordevelopment.peakeorclient.utils.world.TickRate;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.server.IntegratedServer;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -60,7 +59,7 @@ public class ServerCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(_ -> {
             basicInfo();
             return SINGLE_SUCCESS;
@@ -207,15 +206,13 @@ public class ServerCommand extends Command {
         // the rationale is that since we should get this packet whenever we log into the server, we can capture it
         // straight away and not need to send a command completion packet for essentially the same results
         if (event.packet instanceof ClientboundCommandsPacket packet) {
-            ClientPacketListenerAccessor handler = (ClientPacketListenerAccessor) event.connection.getPacketListener();
             commandTreePlugins.clear();
             alias = null;
 
             // This gets the root node of the command tree. From there, all of its children have to be of type
             // LiteralCommandNode, so we don't need to worry about checking or casting and can just grab the name
             packet.getRoot(
-                CommandBuildContext.simple(handler.peakeor$getRegistryAccess(), handler.peakeor$getEnabledFeatures()),
-                ClientPacketListenerAccessor.peakeor$getCommandNodeFactory()
+                SuggestionBoxAccessor.peakeor$getCommandNodeBuilder()
             ).getChildren().forEach(node -> {
                 String[] split = node.getName().split(":");
                 if (split.length > 1) {

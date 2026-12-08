@@ -47,31 +47,6 @@ public class Velocity extends Module {
         .build()
     );
 
-    public final Setting<Boolean> explosions = sgGeneral.add(new BoolSetting.Builder()
-        .name("explosions")
-        .description("Modifies your knockback from explosions.")
-        .defaultValue(true)
-        .build()
-    );
-
-    public final Setting<Double> explosionsHorizontal = sgGeneral.add(new DoubleSetting.Builder()
-        .name("explosions-horizontal")
-        .description("How much velocity you will take from explosions horizontally.")
-        .defaultValue(0)
-        .sliderMax(1)
-        .visible(explosions::get)
-        .build()
-    );
-
-    public final Setting<Double> explosionsVertical = sgGeneral.add(new DoubleSetting.Builder()
-        .name("explosions-vertical")
-        .description("How much velocity you will take from explosions vertically.")
-        .defaultValue(0)
-        .sliderMax(1)
-        .visible(explosions::get)
-        .build()
-    );
-
     public final Setting<Boolean> liquids = sgGeneral.add(new BoolSetting.Builder()
         .name("liquids")
         .description("Modifies the amount you are pushed by flowing liquids.")
@@ -159,14 +134,6 @@ public class Velocity extends Module {
                 new Vec3(velX + mc.player.getDeltaMovement().x, velY + mc.player.getDeltaMovement().y, velZ + mc.player.getDeltaMovement().z)
             );
         }
-    }
-
-    public boolean shouldModifyExplosions() {
-        return shouldModifyExplosions(isActive(), explosions.get());
-    }
-
-    public static boolean shouldModifyExplosions(boolean moduleActive, boolean explosionsEnabled) {
-        return moduleActive && explosionsEnabled;
     }
 
     public double getHorizontal(Setting<Double> setting) {

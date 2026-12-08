@@ -96,7 +96,7 @@ class VanillaSignTextCompatibilityTest {
 
         assertTrue(sign.getText(SignTextSlot.FRONT).getMessages(false).stream().allMatch(component -> component.getString().isEmpty()));
         assertEquals("valid back", sign.getText(SignTextSlot.BACK).getMessages(false).get(0).getString());
-        assertFalse(problems.isEmpty());
+        assertTrue(problems.hasAnyProblems());
     }
 
     @Test
@@ -111,7 +111,7 @@ class VanillaSignTextCompatibilityTest {
 
         assertTrue(sign.getText(SignTextSlot.FRONT).getMessages(false).stream().allMatch(component -> component.getString().isEmpty()));
         assertEquals("valid back", sign.getText(SignTextSlot.BACK).getMessages(false).get(0).getString());
-        assertFalse(problems.isEmpty());
+        assertTrue(problems.hasAnyProblems());
     }
 
     @Test

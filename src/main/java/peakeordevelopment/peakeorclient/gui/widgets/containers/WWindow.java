@@ -11,7 +11,6 @@ import peakeordevelopment.peakeorclient.gui.utils.WindowConfig;
 import peakeordevelopment.peakeorclient.gui.widgets.WWidget;
 import peakeordevelopment.peakeorclient.gui.widgets.pressable.WTriangle;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Mth;
 
 import java.util.function.Consumer;
 
@@ -237,7 +236,7 @@ public abstract class WWindow extends WVerticalList {
         @Override
         public boolean render(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
             animProgress += (expanded ? 1 : -1) * delta * 14;
-            animProgress = Mth.clamp(animProgress, 0, 1);
+            animProgress = Math.clamp(animProgress, 0, 1);
 
             triangle.rotation = (1 - animProgress) * -90;
 

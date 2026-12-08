@@ -15,7 +15,6 @@ import peakeordevelopment.peakeorclient.gui.widgets.containers.WContainer;
 import peakeordevelopment.peakeorclient.gui.widgets.containers.WVerticalList;
 import peakeordevelopment.peakeorclient.gui.widgets.input.WTextBox;
 import peakeordevelopment.peakeorclient.utils.render.color.Color;
-import net.minecraft.util.Mth;
 
 public class WPeakeorTextBox extends WTextBox implements PeakeorWidget {
     private boolean cursorVisible;
@@ -130,7 +129,7 @@ public class WPeakeorTextBox extends WTextBox implements PeakeorWidget {
 
         // Cursor
         animProgress += delta * 10 * (focused && cursorVisible ? 1 : -1);
-        animProgress = Mth.clamp(animProgress, 0, 1);
+        animProgress = Math.clamp(animProgress, 0, 1);
 
         if ((focused && cursorVisible) || animProgress > 0) {
             renderer.setAlpha(animProgress);

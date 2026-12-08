@@ -13,7 +13,8 @@ import peakeordevelopment.peakeorclient.commands.Commands;
 import peakeordevelopment.peakeorclient.systems.config.Config;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.SuggestionBox;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +30,10 @@ import static peakeordevelopment.peakeorclient.PeakeorClient.mc;
 @Mixin(CommandSuggestions.class)
 public abstract class CommandSuggestionsMixin {
     @Shadow
-    private @Nullable ParseResults<ClientSuggestionProvider> currentParse;
+    private @Nullable SuggestionBox.Result currentParse;
+
+    @Shadow
+    private boolean currentParseIsCommand;
 
     @Shadow
     @Final
@@ -45,7 +49,7 @@ public abstract class CommandSuggestionsMixin {
     private @Nullable CompletableFuture<Suggestions> pendingSuggestions;
 
     @Shadow
-    protected abstract void updateUsageInfo(ParseResults<ClientSuggestionProvider> currentParse, Suggestions suggestions);
+    protected abstract void updateUsageInfo(ParseResults<? extends SuggestionContext> currentParse, Suggestions suggestions);
 
     @Inject(method = "updateCommandInfo",
         at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/StringReader;canRead()Z", remap = false),
@@ -55,20 +59,22 @@ public abstract class CommandSuggestionsMixin {
         String prefix = Config.get().prefix.get();
         int length = prefix.length();
 
-        if (reader.canRead(length) && reader.getString().startsWith(prefix, reader.getCursor())) {
+        if (mc.getConnection() != null && reader.canRead(length) && reader.getString().startsWith(prefix, reader.getCursor())) {
             reader.setCursor(reader.getCursor() + length);
 
             if (this.currentParse == null) {
-                this.currentParse = Commands.DISPATCHER.parse(reader, mc.getConnection().getSuggestionsProvider());
+                this.currentParse = SuggestionBoxAccessor.peakeor$create(Commands.DISPATCHER)
+                    .parse(reader, mc.getConnection().getSuggestionsProvider());
+                this.currentParseIsCommand = true;
             }
 
             int cursor = input.getCursorPosition();
             if (cursor >= length && (this.suggestions == null || !this.keepSuggestions)) {
-                this.pendingSuggestions = Commands.DISPATCHER.getCompletionSuggestions(this.currentParse, cursor);
-                this.pendingSuggestions.thenAccept(suggestionResult -> {
-                    if (this.pendingSuggestions.isDone()) {
-                        this.updateUsageInfo(this.currentParse, suggestionResult);
-                    }
+                var parse = this.currentParse;
+                var pending = parse.computeSuggestions(cursor);
+                this.pendingSuggestions = pending;
+                pending.thenAccept(suggestions -> {
+                    if (this.pendingSuggestions == pending) this.updateUsageInfo(parse.parseResults(), suggestions);
                 });
             }
 

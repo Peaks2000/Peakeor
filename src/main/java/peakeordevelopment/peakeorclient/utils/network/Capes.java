@@ -10,7 +10,8 @@ import peakeordevelopment.peakeorclient.PeakeorClient;
 import peakeordevelopment.peakeorclient.events.world.TickEvent;
 import peakeordevelopment.peakeorclient.utils.PreInit;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
@@ -141,7 +142,10 @@ public class Capes {
         }
 
         public void register() {
-            mc.getTextureManager().register(identifier, new DynamicTexture(null, img));
+            try (NativeImage image = img) {
+                mc.getTextureManager().registerProvider(identifier,
+                    new ExternalTextureProvider(TextureResources.from2dImage(() -> name, image)));
+            }
             img = null;
 
             downloading = false;
